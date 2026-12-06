@@ -1,0 +1,77 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+int* createArray(int size) {
+    if (size <= 0) return nullptr;
+    return new int[size];
+}
+void fillArray(int* arr, int size) {
+    for (int i = 0; i < size; ++i) {
+        arr[i] = rand() % 200 - 100; // числа от -100 до 99
+    }
+}
+
+void printArray(const int* arr, int size, const string& title) {
+    cout << title << ": ";
+    if (size == 0) {
+        cout << "[] (пустой)";
+    } else {
+        cout << "[ ";
+        for (int i = 0; i < size; ++i) {
+            cout << arr[i] << " ";
+        }
+        cout << "]";
+    }
+    cout << endl;
+}
+double calculateAverage(const int* arr, int size) {
+    if (size == 0) return 0.0;
+    double sum = 0;
+    for (int i = 0; i < size; ++i) {
+        sum += arr[i];
+    }
+    return sum / size;
+}
+void deleteArray(int* arr) {
+    delete[] arr;
+}
+
+int main() {
+    srand(time(0)); 
+    setlocale(LC_ALL, "Russian");
+
+    int n;
+    cout << "Введите размер массива: ";
+    cin >> n;
+
+    if (n <= 0) {
+        cout << "Ошибка: размер массива должен быть больше нуля." << endl;
+        return 1;
+    }
+    int* arr = createArray(n);
+    fillArray(arr, n);
+    printArray(arr, n, "Исходный массив");
+    double avg = calculateAverage(arr, n);
+    cout << "Среднее арифметическое: " << avg << endl;
+    int count = 0;
+    for (int i = 0; i < n; ++i) {
+        if (arr[i] > avg) {
+            count++;
+        }
+    }
+    int* resultArr = createArray(count);
+    int index = 0;
+    for (int i = 0; i < n; ++i) {
+        if (arr[i] > avg) {
+            resultArr[index++] = arr[i];
+        }
+    }
+    printArray(resultArr, count, "Новый массив (элементы > среднего)");
+    deleteArray(arr);
+    deleteArray(resultArr);
+    cout << "Память успешно очищена." << endl;
+
+    return 0;
+}
