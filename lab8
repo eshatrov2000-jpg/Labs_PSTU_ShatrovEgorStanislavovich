@@ -1,0 +1,149 @@
+#include <iostream>
+#include <fstream>
+#include <cstdio>
+#include <cstring>
+#include <iomanip>
+
+using namespace std;
+struct Student {
+    char surname[50];
+    char name[50];
+    char patronymic[50];
+    char phone[20];
+    int group;
+    int grades[3];
+};
+void inputStudent(Student &st) {
+    cout << "Введите фамилию: "; cin >> st.surname;
+    cout << "Введите имя: "; cin >> st.name;
+    cout << "Введите отчество: "; cin >> st.patronymic;
+    cout << "Введите телефон: "; cin >> st.phone;
+    cout << "Введите номер группы: "; cin >> st.group;
+    cout << "Введите 3 оценки (через пробел): ";
+    cin >> st.grades[0] >> st.grades[1] >> st.grades[2];
+}
+void printStudent(const Student &st) {
+    cout << left << setw(15) << st.surname 
+         << setw(12) << st.name 
+         << setw(15) << st.patronymic 
+         << setw(15) << st.phone 
+         << setw(8) << st.group 
+         << "Оценки: " << st.grades[0] << " " << st.grades[1] << " " << st.grades[2] << endl;
+}
+void createFile(const char* filename) {
+    FILE *f = fopen(filename, "wb");
+    if (!f) { cout << "Ошибка открытия файла для записи!\n"; return; }
+    
+    Student st;
+    char cont;
+    do {
+        cout << "\n--- Ввод нового студента ---\n";
+        inputStudent(st);
+        fwrite(&st, sizeof(Student), 1, f);
+        cout << "Добавить еще? (y/n): ";
+        cin >> cont;
+    } while (cont == 'y' || cont == 'Y');
+    
+    fclose(f);
+    cout << "Файл успешно создан.\n";
+}
+void printFile(const char* filename) {
+    FILE *f = fopen(filename, "rb");
+    if (!f) { cout << "Ошибка открытия файла (возможно, он пуст)!\n"; return; }
+    
+    Student st;
+    cout << "\n--- Содержимое файла ---\n";
+    cout << left << setw(15) << "Фамилия" << setw(12) << "Имя" << setw(15) << "Отчество" 
+         << setw(15) << "Телефон" << setw(8) << "Группа" << "Оценки\n";
+    cout << string(75, '-') << endl;
+    
+    while (fread(&st, sizeof(Student), 1, f) == 1) {
+        printStudent(st);
+    }
+    fclose(f);
+}
+bool searchStudent(const Student &st, int targetGroup, float targetAvg) {
+    float avg = (st.grades[0] + st.grades[1] + st.grades[2]) / 3.0f;
+    return (st.group == targetGroup && avg < targetAvg);
+}
+void deleteStudents(const char* filename) {
+    int targetGroup;
+    float targetAvg;
+    cout << "Введите номер группы для удаления: "; cin >> targetGroup;
+    cout << "Введите минимальный средний балл (удалятся те, у кого меньше): "; cin >> targetAvg;
+
+    FILE *f = fopen(filename, "rb");
+    FILE *tmp = fopen("temp.bin", "wb");
+    if (!f || !tmp) { cout << "Ошибка открытия файлов!\n"; return; }
+
+    Student st;
+    int deletedCount = 0;
+    while (fread(&st, sizeof(Student), 1, f) == 1) {
+        if (searchStudent(st, targetGroup, targetAvg)) {
+            deletedCount++;
+        } else {
+            fwrite(&st, sizeof(Student), 1, tmp);
+        }
+    }
+    fclose(f); fclose(tmp);
+
+    remove(filename);
+    rename("temp.bin", filename);
+    cout << "Удалено записей: " << deletedCount << "\n";
+}
+void addStudent(const char* filename) {
+    char targetSurname[50];
+    cout << "Введите фамилию студента, после которого нужно добавить: "; cin >> targetSurname;
+
+    FILE *f = fopen(filename, "rb");
+    FILE *tmp = fopen("temp.bin", "wb");
+    if (!f || !tmp) { cout << "Ошибка открытия файлов!\n"; return; }
+
+    Student st, newSt;
+    bool added = false;
+    
+    while (fread(&st, sizeof(Student), 1, f) == 1) {
+        fwrite(&st, sizeof(Student), 1, tmp);
+        if (!added && strcmp(st.surname, targetSurname) == 0) {
+            cout << "\n--- Ввод нового студента (добавление) ---\n";
+            inputStudent(newSt);
+            fwrite(&newSt, sizeof(Student), 1, tmp);
+            added = true;
+        }
+    }
+    fclose(f); fclose(tmp);
+
+    remove(filename);
+    rename("temp.bin", filename);
+    
+    if (added) cout << "Студент добавлен.\n";
+    else cout << "Студент с такой фамилией не найден. Добавление не выполнено.\n";
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+    const char* filename = "students.bin";
+    int choice;
+
+    do {
+        cout << "\n=== МЕНЮ ===\n";
+        cout << "1. Создать файл\n";
+        cout << "2. Вывести содержимое файла\n";
+        cout << "3. Удалить студентов (по группе и ср. баллу)\n";
+        cout << "4. Добавить студента после заданной фамилии\n";
+        cout << "0. Выход\n";
+        cout << "Выбор: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: createFile(filename); break;
+            case 2: printFile(filename); break;
+            case 3: deleteStudents(filename); break;
+            case 4: addStudent(filename); break;
+            case 0: cout << "Выход...\n"; break;
+            default: cout << "Неверный ввод!\n";
+        }
+    } while (choice != 0);
+
+    return 0;
+}
