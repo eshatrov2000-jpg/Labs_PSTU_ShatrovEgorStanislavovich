@@ -1,0 +1,65 @@
+#include <iostream>
+#include <cmath>
+#include <cstdarg> 
+using namespace std;
+double length(double x1, double y1, double x2, double y2) {
+    return sqrt(pow(x2 - x1, 2) + pow(y2 - y1, 2));
+}
+double square(double x1, double y1, double x2, double y2, double x3, double y3) {
+    double a = length(x1, y1, x2, y2);
+    double b = length(x2, y2, x3, y3);
+    double c = length(x3, y3, x1, y1);
+    
+    double p = (a + b + c) / 2.0; 
+    return sqrt(p * (p - a) * (p - b) * (p - c)); 
+}
+double squaren(int n, ...) {
+    if (n < 3) return 0.0;
+    
+    va_list args;
+    va_start(args, n);
+
+    double x_first = va_arg(args, double);
+    double y_first = va_arg(args, double);
+    double x_prev = x_first;
+    double y_prev = y_first;
+    double area = 0.0;
+
+    for (int i = 1; i < n; ++i) {
+        double x_curr = va_arg(args, double);
+        double y_curr = va_arg(args, double);
+        // Формула Гаусса (Shoelace formula)
+        area += (x_prev * y_curr - x_curr * y_prev);
+        x_prev = x_curr;
+        y_prev = y_curr;
+    }
+    
+    area += (x_prev * y_first - x_first * y_prev);
+
+    va_end(args);
+
+    return abs(area) / 2.0;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian"); в консоли Windows
+    cout << "--- Вычисление площади треугольника ---" << endl;
+
+    double s_triangle = square(0, 0, 3, 0, 0, 4);
+    cout << "Координаты: A(0,0), B(3,0), C(0,4)" << endl;
+    cout << "Площадь треугольника: " << s_triangle << endl << endl;
+
+    cout << "--- Вычисление площади выпуклого многоугольника ---" << endl;
+    // Передаем 4 вершины квадрата со стороной 4
+    double s_polygon = squaren(4, 
+        0.0, 0.0,  // Вершина 1
+        4.0, 0.0,  // Вершина 2
+        4.0, 4.0,  // Вершина 3
+        0.0, 4.0   // Вершина 4
+    );
+
+    cout << "Координаты: A(0,0), B(4,0), C(4,4), D(0,4)" << endl;
+    cout << "Площадь четырехугольника: " << s_polygon << endl;
+
+    return 0;
+}
