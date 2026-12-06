@@ -1,0 +1,105 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <sstream>
+#include <vector>
+#include <map>
+#include <windows.h>
+using namespace std;
+void createF1(const string& filename) {
+    ofstream f1(filename);
+    if (!f1.is_open()) {
+        cerr << "Ошибка создания файла!" << endl;
+        return;
+    }
+    // Записываем не менее 10 строк
+    f1 << "Привет мир мир\n";                    
+    f1 << "Ананас это вкусный фрукт\n";           
+    f1 << "Арбуз арбуз спелый\n";                    
+    f1 << "Аааааааааа\n";                         
+    // 10 'А'
+    f1 << "Простой текст без повторов\n";         
+    f1 << "Астра осенний цветок\n";               
+    f1 << "Кот кот сидит на окне\n";              
+    f1 << "Молоко полезно\n";                     // 0 'А'
+    f1 << "Аппарат работает исправно\n";          // 3 'А'
+    f1 << "Строка номер десять\n";                // 0 'А'
+    f1.close();
+    cout << "Файл " << filename << " успешно создан.\n" << endl;
+}
+void printFile(const string& filename) {
+    ifstream file(filename);
+    string line;
+    cout << "--- Содержимое файла " << filename << " ---" << endl;
+    while (getline(file, line)) {
+        cout << line << endl;
+    }
+    cout << "-----------------------------------\n" << endl;
+    file.close();
+}
+'А'
+void processFiles(const string& inFile, const string& outFile) {
+    ifstream fin(inFile);
+    ofstream fout(outFile);
+    string line;
+
+    int globalWordIndex = 1; 
+    int maxACount = -1;
+    string bestWord = "";
+    int bestWordGlobalIndex = -1;
+
+    while (getline(fin, line)) {
+        stringstream ss(line);
+        string word;
+        map<string, int> wordCount;
+        vector<string> wordsInLine;
+        while (ss >> word) {
+            wordsInLine.push_back(word);
+            wordCount[word]++;
+        }
+
+        bool hasDuplicate = false;
+        for (auto const& pair : wordCount) {
+            if (pair.second >= 2) {
+                hasDuplicate = true;
+                break;
+            }
+        }
+        
+        if (hasDuplicate) {
+            fout << line << endl;
+        }
+        for (const string& w : wordsInLine) {
+            int aCount = 0;
+            for (char c : w) {
+                if (tolower(c) == 'а' || tolower(c) == 'a') {
+                    aCount++;
+                }
+            }
+            if (aCount > maxACount) {
+                maxACount = aCount;
+                bestWord = w;
+                bestWordGlobalIndex = globalWordIndex;
+            }
+            globalWordIndex++;
+        }
+    }
+    fin.close();
+    fout.close();
+
+    cout << "--- Результаты анализа ---" << endl;
+    cout << "Слово с наибольшим количеством букв 'А': \"" << bestWord << "\"" << endl;
+    cout << "Количество букв 'А' в нем: " << maxACount << endl;
+    cout << "Порядковый номер этого слова во всем файле: " << bestWordGlobalIndex << "\n" << endl;
+}
+int main() {
+    SetConsoleOutputCP(1251);
+    SetConsoleCP(1251);
+    string f1 = "F1.txt";
+    string f2 = "F2.txt";
+    createF1(f1);
+    printFile(f1);
+    processFiles(f1, f2);
+    printFile(f2);
+    return 0;
+}
