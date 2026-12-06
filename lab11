@@ -1,0 +1,217 @@
+#include <iostream>
+#include <fstream>
+#include <cstring>
+#include <string>
+
+using namespace std;
+struct Node {
+    char* data;
+    Node* prev;
+    Node* next;
+};
+char* copyString(const char* str) {
+    if (!str) return nullptr;
+    char* newStr = new char[strlen(str) + 1];
+    strcpy(newStr, str);
+    return newStr;
+}
+void append(Node*& head, const char* value) {
+    Node* newNode = new Node;
+    newNode->data = copyString(value);
+    newNode->next = nullptr;
+    newNode->prev = nullptr;
+
+    if (head == nullptr) {
+        head = newNode;
+    } else {
+        Node* current = head;
+        while (current->next != nullptr) {
+            current = current->next;
+        }
+        current->next = newNode;
+        newNode->prev = current;
+    }
+}
+void printList(Node* head) {
+    if (head == nullptr) {
+        cout << "Список пустой." << endl;
+        return;
+    }
+    Node* current = head;
+    cout << "Список: ";
+    while (current != nullptr) {
+        cout << "[" << current->data << "] ";
+        current = current->next;
+    }
+    cout << endl;
+}
+void deleteByIndex(Node*& head, int index) {
+    if (head == nullptr) {
+        cout << "Список пуст, удаление невозможно." << endl;
+        return;
+    }
+
+    Node* current = head;
+    int currentIndex = 1;
+
+    while (current != nullptr && currentIndex < index) {
+        current = current->next;
+        currentIndex++;
+    }
+
+    if (current == nullptr) {
+        cout << "Элемент с номером " << index << " не найден." << endl;
+        return;
+    }
+    if (current == head) {
+        head = current->next;
+        if (head != nullptr) {
+            head->prev = nullptr;
+        }
+    } else {
+        current->prev->next = current->next;
+        if (current->next != nullptr) {
+            current->next->prev = current->prev;
+        }
+    }
+
+    delete[] current->data;
+    delete current;
+    cout << "Элемент с номером " << index << " успешно удален." << endl;
+}
+void insertBeforeKey(Node*& head, const char* key, int K, const char* baseValue) {
+    Node* current = head;
+    while (current != nullptr && strcmp(current->data, key) != 0) {
+        current = current->next;
+    }
+
+    if (current == nullptr) {
+        cout << "Ключ \"" << key << "\" не найден." << endl;
+        return;
+    }
+
+    for (int i = 1; i <= K; ++i) {
+        string newStr = string(baseValue) + "_" + to_string(i);
+        Node* newNode = new Node;
+        newNode->data = copyString(newStr.c_str());
+        
+        newNode->next = current;
+        newNode->prev = current->prev;
+
+        if (current->prev != nullptr) {
+            current->prev->next = newNode;
+        } else {
+            head = newNode; 
+        }
+        current->prev = newNode;
+    }
+    cout << "Добавлено " << K << " элементов перед ключом \"" << key << "\"." << endl;
+}
+void insertAfterKey(Node*& head, const char* key, int K, const char* baseValue) {
+    Node* current = head;
+    while (current != nullptr && strcmp(current->data, key) != 0) {
+        current = current->next;
+    }
+
+    if (current == nullptr) {
+        cout << "Ключ \"" << key << "\" не найден." << endl;
+        return;
+    }
+
+    Node* nextNode = current->next;
+    Node* tail = current;
+
+    for (int i = 1; i <= K; ++i) {
+        string newStr = string(baseValue) + "_" + to_string(i);
+        Node* newNode = new Node;
+        newNode->data = copyString(newStr.c_str());
+
+        newNode->prev = tail;
+        tail->next = newNode;
+        tail = newNode;
+    }
+
+    tail->next = nextNode;
+    if (nextNode != nullptr) {
+        nextNode->prev = tail;
+    }
+    cout << "Добавлено " << K << " элементов после ключа \"" << key << "\"." << endl;
+}
+void saveToFile(Node* head, const string& filename) {
+    ofstream file(filename);
+    if (!file.is_open()) {
+        cout << "Ошибка открытия файла для записи." << endl;
+        return;
+    }
+    Node* current = head;
+    while (current != nullptr) {
+        file << current->data << endl;
+        current = current->next;
+    }
+    file.close();
+    cout << "Список сохранен в файл " << filename << endl;
+}
+void freeList(Node*& head) {
+    Node* current = head;
+    while (current != nullptr) {
+        Node* next = current->next;
+        delete[] current->data;
+        delete current;
+        current = next;
+    }
+    head = nullptr;
+    cout << "Список уничтожен (память освобождена)." << endl;
+}
+void loadFromFile(Node*& head, const string& filename) {
+    ifstream file(filename);
+    if (!file.is_open()) {
+        cout << "Ошибка открытия файла для чтения." << endl;
+        return;
+    }
+    string line;
+    while (getline(file, line)) {
+        append(head, line.c_str());
+    }
+    file.close();
+    cout << "Список восстановлен из файла " << filename << endl;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+    Node* head = nullptr;
+
+    cout << "--- 1. Создание списка ---" << endl;
+    append(head, "Apple");
+    append(head, "Banana");
+    append(head, "Cherry");
+    append(head, "Date");
+    printList(head);
+
+    cout << "\n--- 2. Удаление элемента с заданным номером (номер 2) ---" << endl;
+    deleteByIndex(head, 2);
+    printList(head);
+
+    cout << "\n--- 3. Добавление K элементов ПЕРЕД ключом ---" << endl;
+    insertBeforeKey(head, "Cherry", 2, "PreCherry");
+    printList(head);
+
+    cout << "\n--- 4. Добавление K элементов ПОСЛЕ ключа ---" << endl;
+    insertAfterKey(head, "Apple", 2, "PostApple");
+    printList(head);
+
+    cout << "\n--- 5. Запись в файл ---" << endl;
+    saveToFile(head, "list_data.txt");
+
+    cout << "\n--- 6. Уничтожение списка и печать (проверка на пустоту) ---" << endl;
+    freeList(head);
+    printList(head);
+
+    cout << "\n--- 7. Восстановление из файла и печать ---" << endl;
+    loadFromFile(head, "list_data.txt");
+    printList(head);
+
+    cout << "\n--- 8. Финальное уничтожение ---" << endl;
+    freeList(head);
+
+    return 0;
+}
