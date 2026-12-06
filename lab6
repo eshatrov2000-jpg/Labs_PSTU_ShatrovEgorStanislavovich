@@ -1,0 +1,50 @@
+#include <stdio.h>
+#include <string.h>
+#include <locale.h>
+#include <conio.h>
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+    char str[256];
+    
+    printf("Введите строку (до 255 символов, в конце точка):\n");
+    
+    // В Visual Studio стандартная функция gets() удалена из-за небезопасности.
+    // Используем gets_s, которая выполняет ту же роль, но безопаснее.
+    gets_s(str, 256); 
+    
+    int max_len = 0;
+    int start_max = 0;
+    int i = 0;
+    
+    while (str[i] != '\0' && str[i] != '.') {
+        // Пропускаем пробелы
+        if (str[i] == ' ') {
+            i++;
+            continue;
+        }
+        
+        // Начало слова
+        int start = i;
+        while (str[i] != ' ' && str[i] != '.' && str[i] != '\0') {
+            i++;
+        }
+        
+        int len = i - start;
+        
+        // Проверка на самое длинное слово
+        if (len > max_len) {
+            max_len = len;
+            start_max = start;
+        }
+    }
+    
+    printf("\nСамое длинное слово: ");
+    for (int j = 0; j < max_len; j++) {
+        printf("%c", str[start_max + j]);
+    }
+    printf("\nДлина: %d\n", max_len);
+    
+    _getch(); // Задержка экрана
+    return 0;
+}
