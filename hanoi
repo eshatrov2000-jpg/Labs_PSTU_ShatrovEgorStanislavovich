@@ -1,0 +1,37 @@
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+int moveCount = 0; 
+void hanoi(int n, int from, int to, int via)
+{
+    if (n == 1) 
+    {
+        ++moveCount;
+        cout << "Ход " << setw(2) << moveCount
+             << ": кольцо 1  |  " << from << " -> " << to << "\n";
+        return;
+    }
+    hanoi(n - 1, from, via, to);      
+
+    ++moveCount;                  
+    cout << "Ход " << setw(2) << moveCount
+         << ": кольцо " << n << "  |  " << from << " -> " << to << "\n";
+
+    hanoi(n - 1, via, to, from);          
+}
+
+int main()
+{
+    setlocale(LC_ALL, "Russian");
+
+    const int n = 5;
+    cout << "===== ХАНОЙСКАЯ БАШНЯ =====\n";
+    cout << "Колец: " << n << ", стержней: 3\n";
+    cout << "Теоретический минимум ходов: " << ((1 << n) - 1) << "\n\n";
+
+    hanoi(n, 1, 3, 2); // A=1, C=3, B=2
+
+    cout << "\nВсего ходов: " << moveCount << "\n";
+    return 0;
+}
