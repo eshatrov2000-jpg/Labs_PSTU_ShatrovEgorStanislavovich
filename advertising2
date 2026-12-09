@@ -1,0 +1,40 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Salary {
+    string fullName;   // ФИО работника
+    int daysWorked;    // отработанные дни
+    double dayRate;    // оплата за день
+    double bonus;      // премия
+};
+
+int main() {
+    Salary s;
+    
+    cout << "=== Расчёт заработной платы ===\n";
+    
+    cout << "Введите ФИО работника: ";
+    getline(cin, s.fullName);
+    
+    cout << "Введите количество отработанных дней: ";
+    cin >> s.daysWorked;
+    
+    cout << "Введите оплату за один день (руб.): ";
+    cin >> s.dayRate;
+    
+    cout << "Введите премию (руб.): ";
+    cin >> s.bonus;
+    
+    // Расчёт: дни * оплата за день + премия
+    double total = s.daysWorked * s.dayRate + s.bonus;
+    
+    cout << "\n----- Результат -----\n";
+    cout << "ФИО:                " << s.fullName << "\n";
+    cout << "Отработано дней:    " << s.daysWorked << "\n";
+    cout << "Оплата за день:     " << s.dayRate << " руб.\n";
+    cout << "Премия:             " << s.bonus << " руб.\n";
+    cout << "Итого к выплате:    " << total << " руб.\n";
+    
+    return 0;
+}
