@@ -1,0 +1,37 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Advertising {
+    int shownAds;          // сколько объявлений показано
+    double clickPercent;   // процент кликнувших
+    double earningsPerClick; // средний заработок за клик
+};
+
+int main() {
+    Advertising ad;
+    
+    cout << "=== Подсчёт дохода от рекламы ===\n";
+    
+    cout << "Введите количество показанных объявлений: ";
+    cin >> ad.shownAds;
+    
+    cout << "Введите процент посетителей, кликнувших на объявление: ";
+    cin >> ad.clickPercent;
+    
+    cout << "Введите средний заработок за один клик (руб.): ";
+    cin >> ad.earningsPerClick;
+    
+    // Количество кликов = объявления * (процент / 100)
+    double clicks = ad.shownAds * (ad.clickPercent / 100.0);
+    
+    // Доход = клики * заработок за клик
+    double income = clicks * ad.earningsPerClick;
+    
+    cout << "\n----- Результат -----\n";
+    cout << "Показано объявлений: " << ad.shownAds << "\n";
+    cout << "Кликов (расчётно):   " << clicks << "\n";
+    cout << "Доход:               " << income << " руб.\n";
+    
+    return 0;
+}
