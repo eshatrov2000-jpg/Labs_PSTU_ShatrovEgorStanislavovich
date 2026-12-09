@@ -1,0 +1,95 @@
+#include <iostream>
+#include <vector>
+#include <iomanip>
+#include <windows.h>
+using namespace std;
+class EightQueens {
+private:
+    int  board[8][8];
+    bool cols[8];
+    bool diag1[15];     // r + c
+    bool diag2[15];     // r - c + 7
+    vector<vector<int>> solutions;
+    void solve(int row) {
+        if (row == 8) {
+            vector<int> sol(8);
+            for (int r = 0; r < 8; r++)
+                for (int c = 0; c < 8; c++)
+                    if (board[r][c]) { sol[r] = c; break; }
+            solutions.push_back(sol);
+            return;
+        }
+        for (int col = 0; col < 8; col++) {
+            if (!cols[col] && !diag1[row + col] && !diag2[row - col + 7]) {
+                board[row][col] = 1;
+                cols[col] = diag1[row + col] = diag2[row - col + 7] = true;
+
+                solve(row + 1);            
+                board[row][col] = 0;       
+                cols[col] = diag1[row + col] = diag2[row - col + 7] = false;
+            }
+        }
+    }
+
+    void printBoard(const vector<int>& sol) {
+        cout << "   +";
+        for (int j = 0; j < 8; j++) cout << "----+";
+        cout << "\n";
+        for (int r = 0; r < 8; r++) {
+            cout << " " << (char)('8' - r) << " |";
+            for (int c = 0; c < 8; c++) {
+                if (sol[r] == c) cout << " " << char(81) << "  |";  // 'Q'
+                else             cout << " .. |";
+            }
+            cout << "\n   +";
+            for (int j = 0; j < 8; j++) cout << "----+";
+            cout << "\n";
+        }
+        cout << "     ";
+        for (int c = 0; c < 8; c++) cout << " " << (char)('a' + c) << "  ";
+        cout << "\n";
+    }
+
+public:
+    EightQueens() : cols{}, diag1{}, diag2{} {
+        for (int r = 0; r < 8; r++)
+            for (int c = 0; c < 8; c++)
+                board[r][c] = 0;
+    }
+
+    void run() {
+        solve(0);
+
+        cout << "==================================================\n";
+        cout << "   ЗАДАЧА О ВОСЬМИ ФЕРЗЯХ (Backtracking, C++)\n";
+        cout << "==================================================\n";
+        cout << "Всего найдено решений: " << solutions.size() << "\n\n";
+
+        int show = min<int>(3, (int)solutions.size());
+        for (int i = 0; i < show; i++) {
+            cout << "---- Решение #" << (i + 1) << " ----\n";
+            printBoard(solutions[i]);
+            cout << "\n";
+        }
+        cout << "... (остальные " << (solutions.size() - show)
+             << " решений опущены)\n\n";
+
+        cout << "Сводная таблица (столбцы ферзей для строк 1..8):\n";
+        cout << "--------------------------------------------------\n";
+        for (size_t i = 0; i < solutions.size(); i++) {
+            cout << " #" << setw(2) << (i + 1) << ": ";
+            for (int r = 0; r < 8; r++)
+                cout << solutions[i][r] + 1 << " ";
+            cout << "\n";
+        }
+    }
+};
+
+int main() {
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+
+    EightQueens problem;
+    problem.run();
+    return 0;
+}
