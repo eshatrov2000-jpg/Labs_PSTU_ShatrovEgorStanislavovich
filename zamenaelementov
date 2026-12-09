@@ -1,0 +1,33 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+int n;
+cout << "n = "; cin >> n;
+
+// Динамические массивы
+int* a = new int[n]; // исходный
+int* b = new int[n]; // новый
+
+cout << "Элементы: ";
+for (int i = 0; i < n; i++) cin >> a[i];
+
+for (int i = 0; i < n; i++) {
+if (a[i] % 2 == 0) { // элемент чётный
+if (i == 0 || i == n - 1) // первый или последний
+b[i] = 0;
+else // сумма соседей
+b[i] = a[i - 1] + a[i + 1];
+} else {
+b[i] = a[i]; // нечётный — без изменений
+}
+}
+
+cout << "Результат: ";
+for (int i = 0; i < n; i++) cout << b[i] << " ";
+cout << endl;
+
+delete[] a;
+delete[] b;
+return 0;
+}
